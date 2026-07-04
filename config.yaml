@@ -1,0 +1,57 @@
+model:
+  base_model: Qwen/Qwen2.5-0.5B
+  max_length: 512
+
+data:
+  dataset: Anthropic/hh-rlhf
+  subset: helpful-base
+  train_samples: 4000
+  eval_samples: 500
+  seed: 42
+
+sft:
+  output_dir: checkpoints/sft
+  num_epochs: 3
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-5
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  logging_steps: 20
+  save_steps: 500
+  bf16: true
+
+reward_model:
+  output_dir: checkpoints/reward_model
+  num_epochs: 2
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 5.0e-6
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  logging_steps: 20
+  save_steps: 500
+  bf16: true
+
+dpo:
+  output_dir: checkpoints/dpo
+  sft_model_path: checkpoints/sft
+  num_epochs: 2
+  batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 5.0e-7
+  beta: 0.1
+  warmup_ratio: 0.1
+  weight_decay: 0.0
+  logging_steps: 20
+  save_steps: 500
+  bf16: true
+
+evaluate:
+  base_model_path: Qwen/Qwen2.5-0.5B
+  sft_model_path: checkpoints/sft
+  dpo_model_path: checkpoints/dpo
+  num_prompts: 100
+  max_new_tokens: 256
+  temperature: 0.7
+  output_file: logs/evaluation_results.json
